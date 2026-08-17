@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELSA™ Dashboard — OrthoKinetic Track</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy:#0f2744; --navy2:#1e3a5f; --navy3:#162d4a;
+  --teal:#0ea5e9; --teal2:#38bdf8;
+  --green:#22c55e; --amber:#f59e0b; --amber2:#fbbf24;
+  --orange:#f97316; --red:#ef4444; --purple:#a855f7;
+  --white:#fff; --mid:#94a3b8;
+  --dark:#0f172a; --border:#1e3a5f; --panel:#132038;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--navy);color:var(--white);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ── Topbar ── */
+.topbar{background:var(--dark);border-bottom:2px solid var(--teal);display:flex;align-items:center;justify-content:space-between;padding:8px 18px;flex-shrink:0;gap:12px;}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.logo-mark{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,var(--teal),#0369a1);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;}
+.logo-name{font-weight:700;font-size:14px;}
+.logo-sub{font-size:9px;color:var(--teal2);}
+.topbar-center{display:flex;gap:2px;align-items:center;}
+.nav-item{padding:4px 13px;border-radius:4px;font-size:12px;color:var(--mid);cursor:pointer;transition:.15s;user-select:none;}
+.nav-item.active{background:var(--navy2);color:var(--teal2);font-weight:600;}
+.nav-item.active.pat-tab{background:#1e0a35;color:#c084fc;}
+.nav-item:hover:not(.active){color:var(--white);}
+.nav-sep{width:1px;height:16px;background:var(--border);margin:0 4px;}
+.nav-dim{font-size:11px;color:#475569;padding:4px 10px;cursor:pointer;}
+.nav-dim:hover{color:var(--mid);}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.live-badge{display:flex;align-items:center;gap:5px;background:#052e16;border:1px solid var(--green);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--green);}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.user-chip{display:flex;align-items:center;gap:6px;color:var(--mid);font-size:11px;}
+.avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#0369a1);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;}
+.ts{font-size:9px;color:var(--mid);}
+
+/* ── Layout ── */
+.main{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:210px;background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.right-panel{width:240px;background:var(--dark);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+
+/* ── Tab panels ── */
+.tab-panel{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.tab-panel.active{display:flex;}
+
+/* ── Sidebar ── */
+.sb-sec{padding:10px 12px;border-bottom:1px solid var(--border);}
+.sb-lbl{font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;}
+.pt-name{font-weight:700;font-size:14px;margin-bottom:4px;}
+.pt-meta{font-size:10px;color:var(--mid);line-height:1.8;}
+.pt-meta span{color:var(--teal2);}
+.cm-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid #1a2840;font-size:10px;}
+.cm-row:last-child{border-bottom:none;}
+.cm-lbl{color:var(--mid);}
+.cm-right{text-align:right;}
+.cm-val{font-weight:700;}
+.cm-sub{font-size:9px;color:var(--mid);}
+.mini-bar-bg{height:2px;background:#1e3a5f;border-radius:1px;margin-top:2px;width:60px;}
+.mini-bar{height:2px;border-radius:1px;}
+.sess-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:.15s;margin-bottom:2px;}
+.sess-item.active{background:var(--navy2);}
+.sess-item:hover:not(.active){background:#1a2a40;}
+.s-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.s-info{flex:1;}
+.s-wk{font-size:9px;color:var(--mid);}
+.s-sc{font-size:12px;font-weight:700;}
+.s-dt{font-size:9px;}
+
+/* ══════════════════════════
+   SIMPLIFIED NRI STRIP
+══════════════════════════ */
+.nri-strip{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:20px;flex-shrink:0;}
+.nri-score-block{display:flex;align-items:baseline;gap:6px;flex-shrink:0;}
+.nri-big-num{font-size:40px;font-weight:900;line-height:1;}
+.nri-denom{font-size:16px;color:var(--mid);font-weight:400;}
+.nri-label-block{flex-shrink:0;}
+.nri-acronym{font-size:11px;font-weight:800;color:var(--teal2);letter-spacing:.5px;}
+.nri-fullname{font-size:12px;font-weight:700;color:var(--white);margin-top:1px;}
+.nri-sub{font-size:9px;color:var(--mid);margin-top:2px;}
+.nri-divider{width:1px;height:44px;background:var(--border);flex-shrink:0;}
+.nri-status-block{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.nri-clearance-badge{display:flex;align-items:center;gap:7px;border-radius:8px;padding:7px 14px;}
+.nri-clearance-icon{font-size:18px;}
+.nri-clearance-text{font-size:12px;font-weight:800;}
+.nri-clearance-sub{font-size:9px;color:var(--mid);text-align:right;}
+
+/* ══════════════════════════
+   SIMPLIFIED SUB-METRIC CARDS
+══════════════════════════ */
+.submetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);flex-shrink:0;}
+.met-card{background:var(--panel);padding:11px 13px;cursor:pointer;transition:.12s;position:relative;}
+.met-card:hover{background:#172642;}
+.met-card:hover .met-click-hint{opacity:1;}
+.met-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.met-abbr{font-size:10px;font-weight:800;color:var(--teal);letter-spacing:.5px;}
+.met-thresh-badge{font-size:8px;color:var(--mid);background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;}
+.met-fullname{font-size:9px;color:var(--mid);line-height:1.35;margin-bottom:10px;}
+.met-score-row{display:flex;align-items:center;justify-content:space-between;}
+.met-score{font-size:28px;font-weight:900;line-height:1;}
+.met-score-denom{font-size:11px;color:var(--mid);font-weight:400;margin-left:2px;}
+.met-status-icon{font-size:18px;}
+.met-click-hint{position:absolute;bottom:7px;right:10px;font-size:8px;color:var(--mid);opacity:0;transition:.12s;}
+
+/* ── MAS panel ── */
+.mas-panel{background:var(--panel);border-bottom:1px solid var(--border);padding:10px 14px;flex-shrink:0;}
+.mas-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.mas-title-txt{font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px;}
+.mas-sub-txt{font-size:9px;color:var(--mid);margin-top:1px;}
+.mas-legend{display:flex;gap:12px;align-items:center;flex-shrink:0;}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:8px;color:var(--mid);}
+.leg-sw{width:16px;height:4px;border-radius:2px;}
+.mas-grid{display:flex;flex-direction:column;gap:6px;}
+.mas-row{display:flex;align-items:center;gap:8px;}
+.mas-muscle{width:88px;font-size:10px;color:var(--mid);text-align:right;flex-shrink:0;}
+.mas-tl{flex:1;position:relative;height:24px;}
+.mas-exp{position:absolute;height:8px;top:1px;border-radius:2px;opacity:.28;background:var(--teal2);}
+.mas-obs{position:absolute;height:12px;top:10px;border-radius:2px;}
+.mas-gap-line{position:absolute;top:7px;border-top:1px dashed var(--amber);}
+.mas-gap-lbl{position:absolute;font-size:7px;font-weight:700;color:var(--amber);top:0px;white-space:nowrap;}
+.mas-status-col{width:88px;font-size:9px;font-weight:700;flex-shrink:0;}
+.mas-axis{display:flex;justify-content:space-between;font-size:8px;color:#475569;padding-left:96px;padding-right:96px;margin-top:3px;}
+
+/* ── Bottom strip ── */
+.bottom-strip{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);overflow:hidden;min-height:0;}
+.panel{background:var(--panel);padding:10px 13px;display:flex;flex-direction:column;overflow:hidden;}
+.panel-hd{font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;}
+.panel-hd-sub{font-size:9px;color:var(--mid);text-transform:none;font-weight:400;letter-spacing:0;}
+.chart-wrap{flex:1;position:relative;min-height:0;}
+.clin-row{display:flex;gap:8px;margin-bottom:9px;font-size:10px;}
+.clin-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;margin-top:1px;}
+.clin-body{flex:1;}
+.clin-ttl{font-weight:700;margin-bottom:2px;}
+.clin-txt{font-size:9px;color:var(--mid);line-height:1.4;}
+
+/* ══════════════════════════
+   METRIC DETAIL VIEW
+══════════════════════════ */
+.clin-detail-view{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.detail-header{background:var(--dark);border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.back-btn{display:flex;align-items:center;gap:5px;color:var(--teal2);font-size:11px;font-weight:600;cursor:pointer;padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:transparent;transition:.12s;}
+.back-btn:hover{background:var(--navy2);}
+.detail-metric-name{font-size:13px;font-weight:800;}
+.detail-metric-sub{font-size:9px;color:var(--mid);}
+.detail-body{flex:1;overflow-y:auto;display:grid;grid-template-columns:200px 1fr;gap:0;background:var(--border);}
+.detail-score-col{background:var(--dark);padding:20px 16px;display:flex;flex-direction:column;gap:14px;}
+.detail-score-big{font-size:52px;font-weight:900;line-height:1;}
+.detail-score-denom{font-size:18px;color:var(--mid);font-weight:400;}
+.detail-score-lbl{font-size:10px;color:var(--mid);margin-top:2px;}
+.detail-threshold{background:var(--navy2);border-radius:7px;padding:9px 11px;}
+.detail-thresh-val{font-size:11px;font-weight:700;margin-bottom:2px;}
+.detail-thresh-lbl{font-size:9px;color:var(--mid);}
+.detail-clearance{border-radius:8px;padding:9px 11px;display:flex;align-items:center;gap:8px;}
+.detail-clearance-icon{font-size:20px;}
+.detail-clearance-label{font-size:11px;font-weight:700;}
+.detail-delta{font-size:10px;color:var(--mid);}
+.detail-delta span{font-weight:700;}
+.detail-content-col{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+.detail-section-ttl{font-size:9px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;}
+.detail-desc{font-size:11px;color:var(--mid);line-height:1.65;}
+.detail-chart-wrap{height:160px;position:relative;}
+.detail-history-row{display:flex;gap:8px;}
+.detail-hist-cell{flex:1;background:var(--navy2);border-radius:6px;padding:8px 10px;text-align:center;}
+.detail-hist-cell.current{border:1px solid var(--teal2);}
+.detail-hist-week{font-size:8px;color:var(--mid);margin-bottom:3px;}
+.detail-hist-val{font-size:16px;font-weight:800;}
+.detail-hist-delta{font-size:8px;margin-top:2px;}
+.detail-finding{border-radius:7px;padding:10px 13px;font-size:10px;line-height:1.55;}
+
+/* ── EMG Tab ── */
+.emg-tab{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.emg-header{background:var(--navy2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.emg-title{font-size:11px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px;}
+.emg-meta{font-size:9px;color:var(--mid);}
+.emg-channels{display:flex;gap:12px;}
+.emg-ch-badge{font-size:9px;padding:2px 8px;border-radius:3px;font-weight:700;}
+.emg-body{display:flex;flex:1;overflow:hidden;min-height:0;}
+.emg-labels{width:110px;flex-shrink:0;display:flex;flex-direction:column;background:var(--dark);border-right:1px solid var(--border);}
+.emg-lbl-row{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-bottom:1px solid var(--border);}
+.emg-lbl-row:last-child{border-bottom:none;}
+.emg-muscle{font-size:10px;font-weight:600;}
+.emg-status{font-size:8px;font-weight:700;margin-top:2px;}
+.emg-canvas-wrap{flex:1;position:relative;min-width:0;}
+#emgCanvas{width:100%;height:100%;}
+.imu-detail{flex-shrink:0;border-top:1px solid var(--border);background:var(--panel);padding:10px 14px;}
+.imu-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px;}
+.imu-big-card{background:var(--navy2);border-radius:7px;padding:10px;}
+.imu-big-val{font-size:22px;font-weight:900;}
+.imu-big-lbl{font-size:10px;color:var(--mid);margin-top:1px;}
+.imu-big-norm{font-size:9px;color:var(--mid);}
+.imu-progress{height:4px;background:#1e3a5f;border-radius:2px;margin:6px 0;}
+.imu-progress-fill{height:4px;border-radius:2px;transition:width 1s ease;}
+.imu-trend-row{display:flex;gap:3px;margin-top:6px;align-items:flex-end;}
+.imu-trend-bar{flex:1;border-radius:1px 1px 0 0;}
+.imu-trend-lbl{font-size:7px;color:var(--mid);text-align:center;}
+
+/* ── Session History Tab ── */
+.history-tab{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:14px;}
+.hist-chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;height:200px;flex-shrink:0;}
+.hist-chart-box{background:var(--panel);border-radius:8px;padding:10px;display:flex;flex-direction:column;}
+.hist-chart-ttl{font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;flex-shrink:0;}
+.hist-chart-wrap{flex:1;position:relative;min-height:0;}
+.hist-table{flex:1;overflow:hidden;}
+.htbl{width:100%;border-collapse:collapse;}
+.htbl th{font-size:9px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.4px;padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;background:var(--panel);}
+.htbl td{font-size:10px;padding:7px 10px;border-bottom:1px solid #1e3a5f;line-height:1.4;}
+.htbl tr:last-child td{border-bottom:none;}
+.htbl tr.current-row td{background:rgba(30,58,95,.5);}
+.badge-sm{font-size:8px;padding:1px 6px;border-radius:3px;font-weight:700;}
+
+/* ── Billing Tab ── */
+.billing-tab{flex:1;overflow-y:auto;padding:16px;}
+.bill-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.bill-card{background:var(--panel);border-radius:8px;padding:14px;}
+.bill-card-ttl{font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.bill-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid #1e3a5f;font-size:10px;}
+.bill-row:last-child{border-bottom:none;}
+.bill-code{color:var(--mid);}
+.bill-desc{font-size:9px;color:var(--mid);margin-top:1px;}
+.bill-amt{font-weight:700;color:var(--green);text-align:right;}
+.bill-total{font-size:13px;}
+.bill-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.bill-kpi{background:var(--panel);border-radius:8px;padding:12px;text-align:center;}
+.bill-kpi-v{font-size:22px;font-weight:900;color:var(--teal2);}
+.bill-kpi-l{font-size:9px;color:var(--mid);margin-top:3px;}
+
+/* ── Reports Tab ── */
+.report-tab{flex:1;overflow-y:auto;padding:16px;}
+.report-card{background:var(--panel);border-radius:8px;padding:16px;margin-bottom:12px;}
+.report-card-ttl{font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.report-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.report-field{margin-bottom:8px;}
+.report-field-lbl{font-size:9px;color:var(--mid);margin-bottom:2px;}
+.report-field-val{font-size:11px;font-weight:600;}
+.report-finding-row{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #1e3a5f;font-size:10px;}
+.report-finding-row:last-child{border-bottom:none;}
+.report-finding-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;}
+.report-rec-row{display:flex;gap:8px;padding:5px 0;font-size:10px;border-bottom:1px solid #1e3a5f;}
+.report-rec-row:last-child{border-bottom:none;}
+.report-rec-num{width:16px;height:16px;border-radius:50%;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--teal2);flex-shrink:0;}
+.print-btn{background:var(--teal);color:var(--dark);border:none;border-radius:5px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;margin-top:4px;}
+.disclaimer-box{background:#0a1f0a;border:1px solid #1a4a1a;border-radius:6px;padding:10px;margin-top:8px;font-size:9px;color:var(--mid);line-height:1.5;}
+
+/* ── Right panel ── */
+.rp-sec{padding:10px 12px;border-bottom:1px solid var(--border);}
+.rp-ttl{font-size:9px;font-weight:700;color:var(--teal);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;}
+.status-badge{border-radius:7px;padding:9px 11px;text-align:center;margin-bottom:8px;}
+.status-main{font-size:12px;font-weight:800;}
+.status-sub{font-size:9px;margin-top:2px;}
+.status-disclaimer{font-size:9px;color:var(--mid);line-height:1.4;font-style:italic;border-top:1px solid var(--border);padding-top:6px;margin-top:6px;}
+.crit-row{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;}
+.crit-ic{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;margin-top:1px;}
+.crit-body{flex:1;font-size:10px;}
+.crit-v{font-weight:700;}
+.crit-thresh{font-size:9px;color:var(--mid);}
+.crit-name{font-size:9px;color:var(--mid);}
+.imu-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.imu-card{background:var(--navy2);border-radius:5px;padding:6px;}
+.imu-v{font-size:14px;font-weight:800;}
+.imu-l{font-size:8px;color:var(--mid);}
+.imu-pct{font-size:8px;color:var(--mid);}
+.rtm-r{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.rtm-c{color:var(--mid);}
+.rtm-a{font-weight:700;color:var(--green);}
+.rtm-tot{border-top:1px solid var(--border);padding-top:3px;margin-top:2px;}
+.dev-r{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.dev-l{color:var(--mid);}
+
+/* ══════════════════════════
+   PATIENT VIEW
+══════════════════════════ */
+.pv-outer{flex:1;overflow-y:auto;background:linear-gradient(160deg,#0a1628 0%,#0f2744 50%,#1a0f2e 100%);padding:28px 24px;}
+.pv-header{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+.pv-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.pv-greeting{flex:1;}
+.pv-hi{font-size:22px;font-weight:800;color:#fff;}
+.pv-date{font-size:12px;color:var(--mid);margin-top:2px;}
+.pv-badge{background:#1e0a35;border:1px solid #7c3aed;border-radius:20px;padding:5px 14px;font-size:11px;color:#c084fc;font-weight:600;white-space:nowrap;}
+.pv-main-row{display:grid;grid-template-columns:200px 1fr;gap:20px;margin-bottom:20px;align-items:start;}
+.pv-ring-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.pv-ring-wrap{position:relative;width:150px;height:150px;}
+.pv-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.pv-pct{font-size:38px;font-weight:900;color:#f59e0b;line-height:1;}
+.pv-pct-lbl{font-size:11px;color:var(--mid);margin-top:2px;}
+.pv-ring-subtitle{font-size:11px;color:var(--mid);text-align:center;line-height:1.45;}
+.pv-ring-note{font-size:10px;color:#a855f7;font-weight:600;text-align:center;}
+.pv-status-grid{display:flex;flex-direction:column;gap:12px;}
+.pv-status-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.pv-status-icon{font-size:24px;flex-shrink:0;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.pv-status-body{flex:1;}
+.pv-status-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.pv-status-val{font-size:18px;font-weight:900;line-height:1.2;}
+.pv-status-note{font-size:10px;color:var(--mid);margin-top:3px;line-height:1.4;}
+.pv-status-bar-bg{height:5px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:8px;overflow:hidden;}
+.pv-status-bar{height:5px;border-radius:3px;}
+.pv-progress-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;margin-bottom:20px;}
+.pv-section-title{font-size:12px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;}
+.pv-bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.pv-info-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;}
+.pv-finding-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:11px;line-height:1.5;}
+.pv-finding-item:last-child{border-bottom:none;}
+.pv-finding-ico{font-size:16px;flex-shrink:0;width:28px;text-align:center;}
+.pv-finding-body{flex:1;color:var(--mid);}
+.pv-finding-body strong{color:#fff;}
+.pv-next-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.pv-next-item:last-child{border-bottom:none;}
+.pv-next-num{width:20px;height:20px;border-radius:50%;background:#1e0a35;border:1px solid #7c3aed;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#c084fc;flex-shrink:0;margin-top:1px;}
+.pv-next-txt{font-size:11px;color:var(--mid);line-height:1.5;}
+.pv-next-txt strong{color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">OKT</div>
+    <div>
+      <div class="logo-name">ELSA™ <span style="font-weight:400;color:var(--mid)" id="dashTitle">Clinician Dashboard</span></div>
+      <div class="logo-sub">Enhanced Live Shoulder Assist · OrthoKinetic Track Inc.</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="nav-item active" onclick="switchTab('clinician',this)">🩺 Clinician View</div>
+    <div class="nav-sep"></div>
+    <div class="nav-item" onclick="switchTab('clinician-emg',this)">EMG &amp; IMU</div>
+    <div class="nav-item" onclick="switchTab('history',this)">Session History</div>
+    <div class="nav-sep"></div>
+    <div class="nav-dim" onclick="switchTab('billing',this)">RTM Billing</div>
+    <div class="nav-dim" onclick="switchTab('reports',this)">Reports</div>
+    <div class="nav-sep"></div>
+    <div class="nav-item pat-tab" onclick="switchTab('patient',this)">👤 Patient View</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><div class="live-dot"></div>LIVE SESSION</div>
+    <div class="user-chip"><div class="avatar">JK</div>Dr. John Kia, PT · Apex Orthopedic Rehab</div>
+    <div class="ts" id="clock"></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═════ SIDEBAR ═════ -->
+<div class="sidebar" id="mainSidebar">
+  <div class="sb-sec">
+    <div class="sb-lbl">Active Patient</div>
+    <div class="pt-name">M. Rodriguez</div>
+    <div class="pt-meta">
+      42M · RHD<br>
+      Dx: <span>Rotator Cuff Repair (R)</span><br>
+      Surgery: <span>Jun 3, 2026</span><br>
+      Post-op: <span>Week 10</span><br>
+      Surgeon: <span>Dr. K. Patel</span>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Conventional Measures</div>
+    <div class="cm-row">
+      <div class="cm-lbl">ROM (flexion)</div>
+      <div class="cm-right">
+        <div class="cm-val" style="color:var(--green)">165°</div>
+        <div class="cm-sub">92% normal</div>
+        <div class="mini-bar-bg"><div class="mini-bar" style="width:92%;background:var(--green)"></div></div>
+      </div>
+    </div>
+    <div class="cm-row">
+      <div class="cm-lbl">Strength</div>
+      <div class="cm-right">
+        <div class="cm-val" style="color:var(--green)">92%</div>
+        <div class="cm-sub">of contralateral</div>
+        <div class="mini-bar-bg"><div class="mini-bar" style="width:92%;background:var(--green)"></div></div>
+      </div>
+    </div>
+    <div class="cm-row"><div class="cm-lbl">Pain (VAS)</div><div class="cm-right"><div class="cm-val" style="color:var(--green)">1 / 10</div></div></div>
+    <div class="cm-row"><div class="cm-lbl">ASES Score</div><div class="cm-right"><div class="cm-val" style="color:var(--amber)">76 / 100</div></div></div>
+    <div style="margin-top:7px;padding:5px 8px;background:#0a1f0a;border-radius:5px;border-left:2px solid var(--amber)">
+      <div style="font-size:9px;color:var(--amber2);line-height:1.45">⚡ Conventional measures near-normal — ELSA reveals remaining neuromuscular deficit</div>
+    </div>
+  </div>
+  <div class="sb-sec" style="flex:1;border-bottom:none">
+    <div class="sb-lbl">Session History</div>
+    <div id="sessionList"></div>
+  </div>
+</div>
+
+<!-- ═════ CENTER ═════ -->
+<div class="center">
+
+  <!-- ── TAB: Clinician View ── -->
+  <div id="tab-clinician" class="tab-panel active">
+
+    <!-- MAIN VIEW (default) -->
+    <div id="clin-main-view" style="display:flex;flex:1;flex-direction:column;overflow:hidden;">
+
+      <!-- ── Simplified NRI Strip ── -->
+      <div class="nri-strip">
+        <div class="nri-score-block">
+          <div class="nri-big-num" style="color:var(--amber)" id="nriScore">76</div>
+          <div class="nri-denom">/100</div>
+        </div>
+        <div class="nri-label-block">
+          <div class="nri-acronym">ELSA-NRI</div>
+          <div class="nri-fullname">Neuromuscular Readiness Index</div>
+          <div class="nri-sub">Composite · 4 sub-metrics · Session 4 · Week 10 Post-Op</div>
+        </div>
+        <div class="nri-divider"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;">Episode Trend</div>
+          <div style="font-size:10px;color:var(--mid);">S1: <span style="color:#ef4444;font-weight:700">34</span> → S2: <span style="color:#f59e0b;font-weight:700">51</span> → S3: <span style="color:#fbbf24;font-weight:700">67</span> → S4: <span style="color:#f59e0b;font-weight:700">76</span></div>
+          <div style="font-size:9px;"><span style="color:var(--green);font-weight:700">+9 pts</span> <span style="color:var(--mid)">from last session</span></div>
+        </div>
+        <div class="nri-status-block">
+          <div class="nri-clearance-badge" style="background:#2d1900;border:1px solid var(--amber);">
+            <div class="nri-clearance-icon">⚡</div>
+            <div>
+              <div class="nri-clearance-text" style="color:var(--amber2);">Additional Recovery Indicated</div>
+              <div style="font-size:9px;color:var(--mid);margin-top:1px;">76 / 100 · Clearance threshold ≥ 85 · 9 pts to go</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MAS Panel ── -->
+      <div class="mas-panel">
+        <div class="mas-header">
+          <div>
+            <div class="mas-title-txt">Muscle Activation Sequence — Expected vs Patient Observed</div>
+            <div class="mas-sub-txt">Shoulder flexion movement pattern · Session 4 · sEMG 4-channel · 2 kHz</div>
+          </div>
+          <div class="mas-legend">
+            <div class="leg-item"><div class="leg-sw" style="background:var(--teal2);opacity:.35"></div>Expected</div>
+            <div class="leg-item"><div class="leg-sw" style="background:var(--teal2)"></div>On time</div>
+            <div class="leg-item"><div class="leg-sw" style="background:var(--amber)"></div>Delayed</div>
+            <div class="leg-item"><div class="leg-sw" style="background:var(--orange)"></div>Compensatory</div>
+          </div>
+        </div>
+        <div class="mas-grid" id="masGrid"></div>
+        <div class="mas-axis"><span>0 ms</span><span>100 ms</span><span>200 ms</span><span>300 ms</span><span>400 ms</span></div>
+      </div>
+
+      <!-- ── Simplified Sub-metrics ── -->
+      <div class="submetrics" id="submetrics"></div>
+
+      <!-- ── Bottom strip ── -->
+      <div class="bottom-strip">
+        <div class="panel">
+          <div class="panel-hd">ELSA-NRI Session Trajectory<span class="panel-hd-sub">Sessions 1–4 · RTD/RTP threshold ≥ 85</span></div>
+          <div class="chart-wrap"><canvas id="trajChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-hd">Clinical Considerations<span class="panel-hd-sub">Based on ELSA findings · Session 4</span></div>
+          <div id="clinItems"></div>
+        </div>
+      </div>
+
+    </div><!-- /clin-main-view -->
+
+    <!-- DETAIL VIEW (shown on metric click) -->
+    <div id="clin-detail-view" class="clin-detail-view">
+      <div class="detail-header">
+        <button class="back-btn" onclick="backToClinMain()">← Back to Clinician View</button>
+        <div>
+          <div class="detail-metric-name" id="det-name"></div>
+          <div class="detail-metric-sub" id="det-sub"></div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <!-- Score column -->
+        <div class="detail-score-col">
+          <div>
+            <div class="detail-score-big" id="det-score"></div>
+            <div class="detail-score-lbl">out of 100</div>
+          </div>
+          <div class="detail-threshold">
+            <div class="detail-thresh-val" id="det-thresh-val"></div>
+            <div class="detail-thresh-lbl">Clearance threshold</div>
+          </div>
+          <div class="detail-clearance" id="det-clearance-badge">
+            <div class="detail-clearance-icon" id="det-clear-icon"></div>
+            <div class="detail-clearance-label" id="det-clear-label"></div>
+          </div>
+          <div class="detail-delta" id="det-delta"></div>
+        </div>
+        <!-- Info column -->
+        <div class="detail-content-col">
+          <div>
+            <div class="detail-section-ttl">What This Measures</div>
+            <div class="detail-desc" id="det-desc"></div>
+          </div>
+          <div>
+            <div class="detail-section-ttl">Score Trend — All Sessions</div>
+            <div class="detail-chart-wrap"><canvas id="detailChart"></canvas></div>
+          </div>
+          <div>
+            <div class="detail-section-ttl">Session Comparison</div>
+            <div class="detail-history-row" id="det-hist-row"></div>
+          </div>
+          <div class="detail-finding" id="det-finding"></div>
+        </div>
+      </div>
+    </div><!-- /clin-detail-view -->
+
+  </div><!-- /tab-clinician -->
+
+  <!-- ── TAB: EMG & IMU ── -->
+  <div id="tab-clinician-emg" class="tab-panel">
+    <div class="emg-tab">
+      <div class="emg-header">
+        <div>
+          <div class="emg-title">Live sEMG Signal — 4-Channel Neuromuscular Recording</div>
+          <div class="emg-meta">Sampling: 2 kHz · Bandwidth: 20–500 Hz · BLE Active · Session 4 · M. Rodriguez</div>
+        </div>
+        <div class="emg-channels">
+          <span class="emg-ch-badge" style="background:#0a2e0a;color:var(--teal2);border:1px solid var(--teal2)">CH1 Supraspinatus</span>
+          <span class="emg-ch-badge" style="background:#0a2e0a;color:var(--teal2);border:1px solid var(--teal2)">CH2 Deltoid</span>
+          <span class="emg-ch-badge" style="background:#2d1900;color:var(--amber2);border:1px solid var(--amber)">CH3 Infraspinatus ⚠</span>
+          <span class="emg-ch-badge" style="background:#2a1200;color:var(--orange);border:1px solid var(--orange)">CH4 Trapezius ⚠</span>
+        </div>
+      </div>
+      <div class="emg-body" style="flex:1;min-height:0;">
+        <div class="emg-labels" id="emgLabels"></div>
+        <div class="emg-canvas-wrap"><canvas id="emgCanvas"></canvas></div>
+      </div>
+      <div class="imu-detail">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.5px">IMU · Range of Motion — Detailed View</div>
+            <div style="font-size:9px;color:var(--mid);margin-top:1px">Inertial measurement unit · 6-DOF · Session 4 vs episode trend · Target: 100% bilateral symmetry</div>
+          </div>
+          <div style="font-size:9px;color:var(--mid)">Involved (R) vs Norm</div>
+        </div>
+        <div class="imu-detail-grid" id="imuDetailGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Session History ── -->
+  <div id="tab-history" class="tab-panel">
+    <div class="history-tab">
+      <div class="hist-chart-row">
+        <div class="hist-chart-box">
+          <div class="hist-chart-ttl">ELSA-NRI Trajectory — All Sessions</div>
+          <div class="hist-chart-wrap"><canvas id="histNriChart"></canvas></div>
+        </div>
+        <div class="hist-chart-box">
+          <div class="hist-chart-ttl">Sub-Metric Trends — Sessions 1–4</div>
+          <div class="hist-chart-wrap"><canvas id="histSubChart"></canvas></div>
+        </div>
+      </div>
+      <div class="hist-table" style="background:var(--panel);border-radius:8px;overflow:auto;">
+        <table class="htbl" id="histTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: RTM Billing ── -->
+  <div id="tab-billing" class="tab-panel">
+    <div class="billing-tab">
+      <div style="font-size:14px;font-weight:800;margin-bottom:14px;">RTM Billing — M. Rodriguez · Episode of Care</div>
+      <div class="bill-grid">
+        <div class="bill-card">
+          <div class="bill-card-ttl">Current Session · Aug 14, 2026 (Session 4)</div>
+          <div class="bill-row"><div><div class="bill-code">98975</div><div class="bill-desc">Remote Therapeutic Monitoring — Setup</div></div><div class="bill-amt">$19</div></div>
+          <div class="bill-row"><div><div class="bill-code">98977</div><div class="bill-desc">Device supply with scheduled recording</div></div><div class="bill-amt">$52</div></div>
+          <div class="bill-row"><div><div class="bill-code">98980</div><div class="bill-desc">RTM management, first 20 min</div></div><div class="bill-amt">$50</div></div>
+          <div class="bill-row" style="font-weight:700"><div>Gross Session Revenue</div><div class="bill-amt bill-total">$121</div></div>
+          <div class="bill-row"><div style="color:var(--mid)">OKT Platform Fee (30%)</div><div style="color:var(--mid);font-weight:700">($36)</div></div>
+          <div class="bill-row" style="font-weight:700"><div>Net to Clinic</div><div style="color:var(--green);font-weight:700;font-size:14px">$85</div></div>
+        </div>
+        <div class="bill-card">
+          <div class="bill-card-ttl">Episode to Date — 4 Sessions (Week 3–10)</div>
+          <div class="bill-row"><div class="bill-code">Session 1 · Jul 3 (W3)</div><div class="bill-amt">$102</div></div>
+          <div class="bill-row"><div class="bill-code">Session 2 · Jul 17 (W5)</div><div class="bill-amt">$121</div></div>
+          <div class="bill-row"><div class="bill-code">Session 3 · Jul 31 (W7)</div><div class="bill-amt">$121</div></div>
+          <div class="bill-row"><div class="bill-code">Session 4 · Aug 14 (W10)</div><div class="bill-amt">$121</div></div>
+          <div class="bill-row" style="font-weight:700"><div>Episode Gross Revenue</div><div class="bill-amt bill-total">$465</div></div>
+          <div class="bill-row"><div style="color:var(--mid)">OKT Platform Fees</div><div style="color:var(--mid);font-weight:700">($139)</div></div>
+          <div class="bill-row" style="font-weight:700"><div>Episode Net to Clinic</div><div style="color:var(--green);font-weight:700;font-size:14px">$326</div></div>
+        </div>
+      </div>
+      <div class="bill-kpis">
+        <div class="bill-kpi"><div class="bill-kpi-v">$344</div><div class="bill-kpi-l">Est. RTM revenue per patient EOC</div></div>
+        <div class="bill-kpi"><div class="bill-kpi-v" style="color:var(--green)">88%</div><div class="bill-kpi-l">OKT platform gross margin</div></div>
+        <div class="bill-kpi"><div class="bill-kpi-v">$1,100</div><div class="bill-kpi-l">Total revenue per patient (SaaS + RTM)</div></div>
+      </div>
+      <div class="bill-card" style="margin-top:14px;">
+        <div class="bill-card-ttl">CPT Code Reference — Remote Therapeutic Monitoring</div>
+        <div class="bill-row"><div><div style="font-weight:700">98975</div><div class="bill-desc">Initial setup and patient education — billed once per episode</div></div><div class="bill-amt">$19</div></div>
+        <div class="bill-row"><div><div style="font-weight:700">98977</div><div class="bill-desc">Device supply with scheduled recording, per 30 days — musculoskeletal system</div></div><div class="bill-amt">$52/mo</div></div>
+        <div class="bill-row"><div><div style="font-weight:700">98980</div><div class="bill-desc">RTM treatment management, physician/QHP, first 20 minutes per month</div></div><div class="bill-amt">$50/mo</div></div>
+        <div class="bill-row"><div><div style="font-weight:700">98981</div><div class="bill-desc">RTM treatment management, each additional 20 minutes</div></div><div class="bill-amt">$40/add</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Reports ── -->
+  <div id="tab-reports" class="tab-panel">
+    <div class="report-tab">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <div style="font-size:14px;font-weight:800">ELSA Clinical Session Report</div>
+          <div style="font-size:10px;color:var(--mid)">Session 4 · August 14, 2026 · Generated by OrthoKinetic Track ELSA™ v2.4.1</div>
+        </div>
+        <button class="print-btn" onclick="window.print()">⬇ Export PDF</button>
+      </div>
+      <div class="report-card">
+        <div class="report-card-ttl">Patient Information</div>
+        <div class="report-2col">
+          <div>
+            <div class="report-field"><div class="report-field-lbl">Patient</div><div class="report-field-val">M. Rodriguez · 42M · RHD</div></div>
+            <div class="report-field"><div class="report-field-lbl">Diagnosis</div><div class="report-field-val">Rotator Cuff Repair (R) — Full Thickness</div></div>
+            <div class="report-field"><div class="report-field-lbl">Surgery Date</div><div class="report-field-val">June 3, 2026</div></div>
+          </div>
+          <div>
+            <div class="report-field"><div class="report-field-lbl">Surgeon</div><div class="report-field-val">Dr. K. Patel, MD</div></div>
+            <div class="report-field"><div class="report-field-lbl">Clinician</div><div class="report-field-val">Dr. John Kia, PT · Apex Orthopedic Rehab</div></div>
+            <div class="report-field"><div class="report-field-lbl">Session</div><div class="report-field-val">Session 4 of Episode · Week 10 Post-Op</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="report-card">
+        <div class="report-card-ttl">ELSA Neuromuscular Assessment</div>
+        <div class="report-2col" style="margin-bottom:10px;">
+          <div>
+            <div class="report-field"><div class="report-field-lbl">ELSA-NRI This Session</div><div class="report-field-val" style="font-size:18px;color:var(--amber)">76 / 100</div></div>
+            <div class="report-field"><div class="report-field-lbl">RTD/RTP Status</div><div class="report-field-val" style="color:var(--amber2)">Additional Recovery Indicated (Threshold ≥ 85)</div></div>
+          </div>
+          <div>
+            <div class="report-field"><div class="report-field-lbl">Session Trajectory</div><div class="report-field-val">34 → 51 → 67 → 76 (avg +13.7/session)</div></div>
+            <div class="report-field"><div class="report-field-lbl">Points to Threshold</div><div class="report-field-val">9 points · Est. 1–2 additional sessions</div></div>
+          </div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:var(--mid);margin-bottom:6px;">Sub-Metric Results</div>
+        <div class="report-finding-row"><div class="report-finding-icon" style="background:#2d1900;color:var(--amber)">!</div><div><span style="font-weight:700;color:var(--amber)">Muscle Coordination Score: 71/100</span> · <span style="color:var(--mid)">Target ≥ 80</span><br><span style="font-size:9px;color:var(--mid)">Infraspinatus delayed 140ms post-movement initiation · Compensatory trapezius +18% activity</span></div></div>
+        <div class="report-finding-row"><div class="report-finding-icon" style="background:#052e16;color:var(--green)">✓</div><div><span style="font-weight:700;color:var(--teal2)">Joint Position Sense: 84/100</span> · <span style="color:var(--mid)">Target ≥ 80 ✓ Met</span><br><span style="font-size:9px;color:var(--mid)">Proprioceptive accuracy within normal clinical range</span></div></div>
+        <div class="report-finding-row"><div class="report-finding-icon" style="background:#052e16;color:var(--green)">✓</div><div><span style="font-weight:700;color:var(--green)">Bilateral Asymmetry Index: 85/100</span> · <span style="color:var(--mid)">Target ≥ 80 ✓ Met</span><br><span style="font-size:9px;color:var(--mid)">Near-symmetric L/R recruitment — +6 points from prior session</span></div></div>
+        <div class="report-finding-row"><div class="report-finding-icon" style="background:#052e16;color:var(--green)">✓</div><div><span style="font-weight:700;color:var(--green)">Fatigue Deviation Index: 82/100</span> · <span style="color:var(--mid)">Target ≥ 80 ✓ Met</span><br><span style="font-size:9px;color:var(--mid)">Fatigue pattern within normal limits throughout session</span></div></div>
+      </div>
+      <div class="report-card">
+        <div class="report-card-ttl">Clinical Recommendations</div>
+        <div class="report-rec-row"><div class="report-rec-num">1</div><div><span style="font-weight:700">Infraspinatus-specific eccentric loading</span><br><span style="font-size:9px;color:var(--mid)">Address 140ms activation delay with targeted IR strengthening in 90° abduction position. Focus on eccentric control phase.</span></div></div>
+        <div class="report-rec-row"><div class="report-rec-num">2</div><div><span style="font-weight:700">Re-assess activation sequence at Week 12 (Session 6)</span><br><span style="font-size:9px;color:var(--mid)">Pattern consistency at Week 12 will determine RTD/RTP readiness discussion with Dr. Patel.</span></div></div>
+        <div class="report-rec-row"><div class="report-rec-num">3</div><div><span style="font-weight:700">Consult referring surgeon if MCS pattern persists</span><br><span style="font-size:9px;color:var(--mid)">If Muscle Coordination Score remains below 80 at Week 12, consider neuromuscular re-education protocol review or imaging.</span></div></div>
+        <div class="disclaimer-box"><strong style="color:var(--teal2)">Clinical Disclaimer:</strong> This report is generated by ELSA™, a Class I medical device (21 CFR 890.1925, Product Code IKK, 510(k)-exempt) for objective neuromuscular data capture and reporting. All clinical decisions, including return-to-duty or return-to-play clearance, remain the sole responsibility of the treating clinician and/or referring physician. This report does not constitute a medical diagnosis or clearance recommendation.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Patient View ── -->
+  <div id="tab-patient" class="tab-panel">
+    <div class="pv-outer">
+      <div class="pv-header">
+        <div class="pv-avatar">🙋</div>
+        <div class="pv-greeting">
+          <div class="pv-hi">Hi, M. Rodriguez!</div>
+          <div class="pv-date">Session 4 · August 14, 2026 · Week 10 after surgery</div>
+        </div>
+        <div class="pv-badge">👤 Patient Summary</div>
+      </div>
+      <div class="pv-main-row">
+        <div class="pv-ring-card">
+          <div class="pv-ring-wrap">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="62" fill="none" stroke="#1e3a5f" stroke-width="13"/>
+              <circle cx="75" cy="75" r="62" fill="none" stroke="#f59e0b" stroke-width="13"
+                stroke-dasharray="389.6" stroke-dashoffset="93.5"
+                stroke-linecap="round" transform="rotate(-90 75 75)"/>
+            </svg>
+            <div class="pv-ring-text">
+              <div class="pv-pct">76<span style="font-size:18px">%</span></div>
+              <div class="pv-pct-lbl">Recovery</div>
+            </div>
+          </div>
+          <div class="pv-ring-subtitle">You've come a long way since surgery — great progress!</div>
+          <div class="pv-ring-note">⚡ 9 more points to full clearance</div>
+        </div>
+        <div class="pv-status-grid">
+          <div class="pv-status-card">
+            <div class="pv-status-icon" style="background:#052e16;">🦾</div>
+            <div class="pv-status-body">
+              <div class="pv-status-title" style="color:#94a3b8;">Shoulder Movement</div>
+              <div class="pv-status-val" style="color:#22c55e;">Excellent</div>
+              <div class="pv-status-note">165° of lifting — reaching 92% of your full normal range. Strength is at 92% of your other arm.</div>
+              <div class="pv-status-bar-bg"><div class="pv-status-bar" style="width:92%;background:#22c55e;"></div></div>
+            </div>
+          </div>
+          <div class="pv-status-card">
+            <div class="pv-status-icon" style="background:#052e16;">😊</div>
+            <div class="pv-status-body">
+              <div class="pv-status-title" style="color:#94a3b8;">Pain Level</div>
+              <div class="pv-status-val" style="color:#22c55e;">Very Low — 1 out of 10</div>
+              <div class="pv-status-note">Almost no pain — your repair is healing well. Keep it up!</div>
+              <div class="pv-status-bar-bg"><div class="pv-status-bar" style="width:10%;background:#22c55e;"></div></div>
+            </div>
+          </div>
+          <div class="pv-status-card">
+            <div class="pv-status-icon" style="background:#2d1900;">⚡</div>
+            <div class="pv-status-body">
+              <div class="pv-status-title" style="color:#94a3b8;">Muscle Coordination</div>
+              <div class="pv-status-val" style="color:#f59e0b;">Still Improving</div>
+              <div class="pv-status-note">One shoulder muscle is firing a fraction slower than ideal. Your exercises will help retrain this — completely normal at Week 10.</div>
+              <div class="pv-status-bar-bg"><div class="pv-status-bar" style="width:71%;background:#f59e0b;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-progress-card">
+        <div class="pv-section-title">Your Recovery Journey — All 4 Visits</div>
+        <div style="display:flex;align-items:flex-end;gap:16px;height:90px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;"><div style="font-size:11px;font-weight:700;color:#ef4444;">34%</div><div style="width:36px;border-radius:4px 4px 0 0;background:#ef4444;height:30px;"></div><div style="font-size:9px;color:var(--mid);">Visit 1</div><div style="font-size:9px;color:var(--mid);">Jul 3</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;"><div style="font-size:11px;font-weight:700;color:#f59e0b;">51%</div><div style="width:36px;border-radius:4px 4px 0 0;background:#f59e0b;height:45px;"></div><div style="font-size:9px;color:var(--mid);">Visit 2</div><div style="font-size:9px;color:var(--mid);">Jul 17</div><div style="font-size:9px;color:var(--green);font-weight:600;">+17</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;"><div style="font-size:11px;font-weight:700;color:#fbbf24;">67%</div><div style="width:36px;border-radius:4px 4px 0 0;background:#fbbf24;height:60px;"></div><div style="font-size:9px;color:var(--mid);">Visit 3</div><div style="font-size:9px;color:var(--mid);">Jul 31</div><div style="font-size:9px;color:var(--green);font-weight:600;">+16</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;"><div style="font-size:11px;font-weight:700;color:#f59e0b;">76% ← today</div><div style="width:36px;border-radius:4px 4px 0 0;background:#f59e0b;height:68px;border:2px solid #fff;"></div><div style="font-size:9px;color:var(--teal2);font-weight:700;">Visit 4</div><div style="font-size:9px;color:var(--mid);">Aug 14</div><div style="font-size:9px;color:var(--green);font-weight:600;">+9</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;opacity:.5;"><div style="font-size:11px;font-weight:700;color:#22c55e;">85%</div><div style="width:36px;border-radius:4px 4px 0 0;background:#1e3a5f;border:2px dashed #22c55e;height:76px;"></div><div style="font-size:9px;color:#22c55e;font-weight:600;">🏆 Goal</div><div style="font-size:9px;color:var(--mid);">~Week 12</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--mid);margin-top:10px;border-top:1px solid rgba(255,255,255,.07);padding-top:8px;">You're gaining about <strong style="color:#22c55e;">+14 points per visit</strong> on average. At this pace, you could reach your clearance goal at your <strong style="color:#fff;">next visit (Week 12)</strong>!</div>
+      </div>
+      <div class="pv-bottom-row">
+        <div class="pv-info-card">
+          <div class="pv-section-title">What We Measured Today</div>
+          <div class="pv-finding-item"><div class="pv-finding-ico">🦾</div><div class="pv-finding-body"><strong>Arm lift:</strong> You can raise your arm 165° — almost back to full! Your non-surgical arm goes to 180°, so you're at 92% of normal.</div></div>
+          <div class="pv-finding-item"><div class="pv-finding-ico">💪</div><div class="pv-finding-body"><strong>Strength:</strong> Your surgical arm is at 92% of your other arm's strength — a great milestone for Week 10.</div></div>
+          <div class="pv-finding-item"><div class="pv-finding-ico">🧠</div><div class="pv-finding-body"><strong>Muscle teamwork:</strong> One deep shoulder muscle activates slightly late. Your exercises will help retrain it.</div></div>
+          <div class="pv-finding-item"><div class="pv-finding-ico">😴</div><div class="pv-finding-body"><strong>Endurance:</strong> Your muscles stayed strong throughout the entire session without tiring out — excellent!</div></div>
+        </div>
+        <div class="pv-info-card">
+          <div class="pv-section-title">Your Next Steps</div>
+          <div class="pv-next-item"><div class="pv-next-num">1</div><div class="pv-next-txt"><strong>New exercises at home:</strong> Dr. Kia will show you targeted movements to help your deep shoulder muscle activate faster. Do them daily as instructed.</div></div>
+          <div class="pv-next-item"><div class="pv-next-num">2</div><div class="pv-next-txt"><strong>Next visit — Week 12 (est. Aug 28):</strong> Key milestone session. If your numbers hit the goal, Dr. Kia will discuss clearance with Dr. Patel.</div></div>
+          <div class="pv-next-item"><div class="pv-next-num">3</div><div class="pv-next-txt"><strong>Keep wearing ELSA:</strong> Your garment tracks your shoulder between sessions. More data = a more personalized plan.</div></div>
+          <div class="pv-next-item"><div class="pv-next-num">4</div><div class="pv-next-txt"><strong>No heavy lifting yet:</strong> Avoid lifting anything over 10 lbs overhead until Dr. Patel gives the green light after Week 12.</div></div>
+          <div style="margin-top:12px;padding:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);border-radius:8px;font-size:11px;color:#86efac;line-height:1.5;">🌟 <strong>You're doing great, M.!</strong> You've nearly doubled your score since Visit 1. Keep up the hard work!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /center -->
+
+<!-- ═════ RIGHT PANEL ═════ -->
+<div class="right-panel" id="mainRightPanel">
+  <div class="rp-sec">
+    <div class="rp-ttl">RTD/RTP Decision Support</div>
+    <div class="status-badge" style="background:#2d1900;border:1px solid var(--amber)">
+      <div class="status-main" style="color:var(--amber2)">ADDITIONAL RECOVERY INDICATED</div>
+      <div class="status-sub" style="color:#fcd34d">ELSA-NRI 76 · Target ≥ 85</div>
+    </div>
+    <div class="rp-ttl" style="margin-bottom:5px">Criteria Status</div>
+    <div id="rtdCriteria"></div>
+    <div class="status-disclaimer">Clinical clearance remains at clinician discretion. ELSA provides objective neuromuscular data to support — not replace — clinical judgment.</div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-ttl">IMU · Range of Motion</div>
+    <div class="imu-grid" id="imuGrid"></div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-ttl">RTM Billing — This Session</div>
+    <div class="rtm-r"><span class="rtm-c">98975 Setup</span><span class="rtm-a">$19</span></div>
+    <div class="rtm-r"><span class="rtm-c">98977 Monitoring</span><span class="rtm-a">$52</span></div>
+    <div class="rtm-r"><span class="rtm-c">98980 Interaction</span><span class="rtm-a">$50</span></div>
+    <div class="rtm-r rtm-tot"><span style="font-weight:700">Session Revenue</span><span class="rtm-a">$121</span></div>
+    <div class="rtm-r" style="font-size:9px"><span class="rtm-c">Net to Clinic</span><span style="color:var(--green);font-weight:700">$85</span></div>
+  </div>
+  <div class="rp-sec" style="border-bottom:none">
+    <div class="rp-ttl">ELSA Device Status</div>
+    <div class="dev-r"><span class="dev-l">Connection</span><span style="color:var(--green);font-size:10px">● BLE Active</span></div>
+    <div class="dev-r"><span class="dev-l">Signal Quality</span><span style="color:var(--green);font-size:10px">● 96%</span></div>
+    <div class="dev-r"><span class="dev-l">Battery</span><span style="color:var(--teal2);font-size:10px">82%</span></div>
+    <div class="dev-r"><span class="dev-l">EMG Channels</span><span style="color:var(--mid);font-size:10px">4ch · 2 kHz</span></div>
+    <div class="dev-r"><span class="dev-l">Firmware</span><span style="color:var(--mid);font-size:10px">v2.4.1</span></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const SESSIONS = [
+  {wk:'W3', date:'Jul 3',  nri:34, mcs:28, jps:55, bai:52, fdi:48, color:'#ef4444', delta:null},
+  {wk:'W5', date:'Jul 17', nri:51, mcs:45, jps:68, bai:63, fdi:61, color:'#f59e0b', delta:'+17'},
+  {wk:'W7', date:'Jul 31', nri:67, mcs:62, jps:77, bai:78, fdi:74, color:'#fbbf24', delta:'+16'},
+  {wk:'W10',date:'Aug 14', nri:76, mcs:71, jps:84, bai:85, fdi:82, color:'#fbbf24', delta:'+9', active:true},
+];
+
+const METRIC_DATA = [
+  {key:'mcs', abbr:'MCS', name:'Muscle Coordination Score', val:71, prev:62, threshold:80, dataKey:'mcs',
+   color:'#f59e0b',
+   description:'Measures the timing and sequencing precision of shoulder muscle activation during movement. A healthy shoulder activates muscles in a specific order and within defined timing windows. Lower scores indicate coordination deficits that may increase re-injury risk even when strength and range of motion appear normal. ELSA captures activation delays as small as 5ms across all monitored muscle groups.',
+   finding:'Primary deficit: Infraspinatus delayed 140ms post-movement initiation. Compensatory trapezius activation elevated +18% above expected amplitude. Pattern consistent across all 3 movement trials this session.',
+   findingBg:'#2d1900', findingBorder:'#f59e0b',
+   clinNote:'Target: Infraspinatus-specific eccentric loading in 90° abduction. Re-assess timing pattern at Week 12.'},
+  {key:'jps', abbr:'JPS', name:'Joint Position Sense', val:84, prev:77, threshold:80, dataKey:'jps',
+   color:'#38bdf8',
+   description:'Measures proprioceptive accuracy — the body\'s ability to sense the position of the shoulder joint in space without visual feedback. Critical for safe return to overhead activities and dynamic sports. Poor proprioception is a key predictor of re-injury during movements that require rapid joint stabilization. ELSA quantifies JPS via active repositioning trials at 4 standardized shoulder positions.',
+   finding:'Threshold met. Proprioceptive accuracy within normal clinical range across all 4 test positions. Error deviation of ±3.2° (target < ±5°). Continued improvement noted from prior sessions.',
+   findingBg:'#052e16', findingBorder:'#22c55e',
+   clinNote:'No intervention needed. Continue proprioceptive maintenance with current exercise protocol.'},
+  {key:'bai', abbr:'BAI', name:'Bilateral Asymmetry Index', val:85, prev:78, threshold:80, dataKey:'bai',
+   color:'#22c55e',
+   description:'Compares neuromuscular activation patterns and force production between the surgical (right) and non-surgical (left) shoulder. Values approaching 100 indicate symmetric bilateral function. Persistent asymmetry after rotator cuff repair may signal compensatory movement patterns that chronically load the healing repair. ELSA quantifies both activation amplitude and timing asymmetries bilaterally.',
+   finding:'Threshold met. Near-symmetric L/R recruitment pattern detected. Asymmetry index improved +7 points from Session 3, now within normal bilateral range. Both timing (Δ < 20ms) and amplitude (Δ < 10%) criteria satisfied.',
+   findingBg:'#052e16', findingBorder:'#22c55e',
+   clinNote:'Excellent bilateral symmetry recovery. No asymmetry-specific intervention indicated.'},
+  {key:'fdi', abbr:'FDI', name:'Fatigue Deviation Index', val:82, prev:74, threshold:80, dataKey:'fdi',
+   color:'#22c55e',
+   description:'Tracks how muscle activation patterns change as the patient fatigues during a session. A healthy shoulder maintains consistent neuromuscular patterns even under fatigue. High deviation scores indicate that coordination degrades significantly when the patient is tired — a known predictor of acute re-injury during late-game or high-demand activities. ELSA monitors real-time pattern drift across the session duration.',
+   finding:'Threshold met. Activation pattern deviation within normal limits throughout the full session. Late-session (final 20%) pattern drift of only 4.2% — well below the 12% clinical concern threshold. Endurance profile significantly improved vs. Session 1.',
+   findingBg:'#052e16', findingBorder:'#22c55e',
+   clinNote:'Fatigue profile is normalized. Patient can tolerate progressive loading protocols.'},
+];
+
+const CRITERIA = [
+  {label:'Muscle Coordination Score',val:71,thresh:80,met:false,note:'Primary deficit'},
+  {label:'Joint Position Sense',val:84,thresh:80,met:true},
+  {label:'Bilateral Asymmetry Index',val:85,thresh:80,met:true},
+  {label:'Fatigue Deviation Index',val:82,thresh:80,met:true},
+];
+const IMU_DATA = [
+  {label:'Flexion',  val:'165°',norm:'180°',pct:92,color:'var(--green)'},
+  {label:'Abduction',val:'158°',norm:'180°',pct:88,color:'var(--green)'},
+  {label:'Ext Rot',  val:'74°', norm:'90°', pct:82,color:'var(--amber)'},
+  {label:'Int Rot',  val:'61°', norm:'70°', pct:87,color:'var(--green)'},
+];
+const IMU_TRENDS = [
+  {label:'Flexion',      unit:'°',norm:180, sessions:[112,135,150,165], color:'#22c55e'},
+  {label:'Abduction',    unit:'°',norm:180, sessions:[95,120,140,158],  color:'#22c55e'},
+  {label:'Ext Rotation', unit:'°',norm:90,  sessions:[42,56,64,74],     color:'#f59e0b'},
+  {label:'Int Rotation', unit:'°',norm:70,  sessions:[38,48,55,61],     color:'#22c55e'},
+];
+const EMG_CHANNELS = [
+  {name:'CH1 Supraspinatus', status:'✓ On time',       statusColor:'var(--teal2)',  amp:0.62, noiseAmp:0.18, phase:0.0},
+  {name:'CH2 Deltoid',       status:'✓ On time',       statusColor:'var(--teal2)',  amp:0.68, noiseAmp:0.2,  phase:0.4},
+  {name:'CH3 Infraspinatus', status:'⚠ Delayed onset', statusColor:'var(--amber)', amp:0.50, noiseAmp:0.15, phase:2.1, delayed:true},
+  {name:'CH4 Trapezius',     status:'⚠ Compensatory',  statusColor:'var(--orange)',amp:0.82, noiseAmp:0.25, phase:0.8, compensatory:true},
+];
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function getStatus(val, thresh) {
+  if (val >= thresh)       return {icon:'✅', label:'Threshold Met',             color:'#22c55e', bg:'#052e16', border:'#22c55e'};
+  if (val >= thresh - 15)  return {icon:'⚡', label:'Approaching Threshold',     color:'#f59e0b', bg:'#2d1900', border:'#f59e0b'};
+  return                          {icon:'❌', label:'Below Threshold',            color:'#ef4444', bg:'#2d0000', border:'#ef4444'};
+}
+
+/* ══════════════════════════════════════
+   CLOCK
+══════════════════════════════════════ */
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+setInterval(tick,1000); tick();
+
+/* ══════════════════════════════════════
+   TAB SWITCHING
+══════════════════════════════════════ */
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item,.nav-dim').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(id==='clinician-emg') startEMG(); else stopEMG();
+  if(id==='history') renderHistoryCharts();
+  // When leaving clinician tab, also reset detail view
+  if(id!=='clinician') backToClinMain();
+  const isPatient = id==='patient';
+  document.getElementById('mainSidebar').style.display    = isPatient ? 'none' : '';
+  document.getElementById('mainRightPanel').style.display = isPatient ? 'none' : '';
+  document.getElementById('dashTitle').textContent = isPatient ? 'Patient View' : 'Clinician Dashboard';
+}
+
+/* ══════════════════════════════════════
+   SESSION LIST (sidebar)
+══════════════════════════════════════ */
+const sl=document.getElementById('sessionList');
+SESSIONS.forEach(s=>{
+  const d=document.createElement('div');
+  d.className='sess-item'+(s.active?' active':'');
+  d.innerHTML=`<div class="s-dot" style="background:${s.color}"></div>
+    <div class="s-info"><div class="s-wk">${s.wk} · ${s.date}</div>
+    <div class="s-sc" style="color:${s.color}">${s.nri}<span style="font-size:9px;color:var(--mid);font-weight:400"> NRI</span></div></div>
+    ${s.delta?`<div class="s-dt" style="color:var(--green)">${s.delta}</div>`:''}`;
+  sl.appendChild(d);
+});
+
+/* ══════════════════════════════════════
+   MUSCLE ACTIVATION SEQUENCE
+══════════════════════════════════════ */
+const MAS=[
+  {name:'Supraspinatus', exp:[0,22],  obs:[1,24],  obsColor:'var(--teal2)', statusLabel:'✓ On time',       statusColor:'var(--teal2)'},
+  {name:'Deltoid',       exp:[8,42],  obs:[9,44],  obsColor:'var(--teal2)', statusLabel:'✓ On time',       statusColor:'var(--teal2)'},
+  {name:'Infraspinatus', exp:[15,52], obs:[50,87], obsColor:'var(--amber)', statusLabel:'⚠ 140ms delayed', statusColor:'var(--amber)',
+   gap:{from:15,to:50,label:'← 140ms →'}},
+  {name:'Trapezius',     exp:[20,50], obs:[14,63], obsColor:'var(--orange)',statusLabel:'⚠ +18% activity', statusColor:'var(--orange)'},
+];
+const mg=document.getElementById('masGrid');
+MAS.forEach(m=>{
+  const row=document.createElement('div'); row.className='mas-row';
+  let gapHTML='';
+  if(m.gap) gapHTML=`<div class="mas-gap-line" style="left:${m.gap.from}%;width:${m.gap.to-m.gap.from}%"></div>
+    <div class="mas-gap-lbl" style="left:${m.gap.from+1}%">${m.gap.label}</div>`;
+  row.innerHTML=`<div class="mas-muscle">${m.name}</div>
+    <div class="mas-tl">
+      <div class="mas-exp" style="left:${m.exp[0]}%;width:${m.exp[1]-m.exp[0]}%"></div>
+      <div class="mas-obs" style="left:${m.obs[0]}%;width:${m.obs[1]-m.obs[0]}%;background:${m.obsColor}"></div>
+      ${gapHTML}
+    </div>
+    <div class="mas-status-col" style="color:${m.statusColor}">${m.statusLabel}</div>`;
+  mg.appendChild(row);
+});
+
+/* ══════════════════════════════════════
+   SIMPLIFIED SUB-METRIC CARDS
+══════════════════════════════════════ */
+const smEl=document.getElementById('submetrics');
+METRIC_DATA.forEach(m=>{
+  const st=getStatus(m.val, m.threshold);
+  const card=document.createElement('div');
+  card.className='met-card';
+  card.onclick=()=>showMetricDetail(m.key);
+  card.innerHTML=`
+    <div class="met-card-top">
+      <div class="met-abbr">${m.abbr}</div>
+      <div class="met-thresh-badge">≥ ${m.threshold}</div>
+    </div>
+    <div class="met-fullname">${m.name}</div>
+    <div class="met-score-row">
+      <div>
+        <span class="met-score" style="color:${st.color}">${m.val}</span>
+        <span class="met-score-denom">/100</span>
+      </div>
+      <div class="met-status-icon" title="${st.label}">${st.icon}</div>
+    </div>
+    <div class="met-click-hint">View details →</div>`;
+  smEl.appendChild(card);
+});
+
+/* ══════════════════════════════════════
+   METRIC DETAIL VIEW
+══════════════════════════════════════ */
+let detailChartInstance = null;
+
+function showMetricDetail(key) {
+  const m = METRIC_DATA.find(x=>x.key===key);
+  if(!m) return;
+  const st = getStatus(m.val, m.threshold);
+  const delta = m.val - m.prev;
+
+  // Populate header
+  document.getElementById('det-name').textContent = `${m.abbr} — ${m.name}`;
+  document.getElementById('det-sub').textContent  = `Session 4 · Week 10 Post-Op · Clearance threshold ≥ ${m.threshold}`;
+
+  // Score column
+  document.getElementById('det-score').textContent = m.val;
+  document.getElementById('det-score').style.color  = st.color;
+  document.getElementById('det-thresh-val').textContent = `Target ≥ ${m.threshold}`;
+  document.getElementById('det-thresh-val').style.color  = st.color;
+
+  const badge = document.getElementById('det-clearance-badge');
+  badge.style.background = st.bg;
+  badge.style.border = `1px solid ${st.border}`;
+  document.getElementById('det-clear-icon').textContent  = st.icon;
+  document.getElementById('det-clear-label').textContent = st.label;
+  document.getElementById('det-clear-label').style.color = st.color;
+
+  document.getElementById('det-delta').innerHTML =
+    `<span style="color:${delta>=0?'#22c55e':'#ef4444'};font-weight:700">${delta>=0?'+':''}${delta}</span> vs last session (was ${m.prev}/100)`;
+
+  // Description
+  document.getElementById('det-desc').textContent = m.description;
+
+  // History cells
+  const histRow = document.getElementById('det-hist-row');
+  histRow.innerHTML='';
+  SESSIONS.forEach((s,i)=>{
+    const v = s[m.dataKey];
+    const prevV = i>0 ? SESSIONS[i-1][m.dataKey] : null;
+    const dlt = prevV!==null ? (v-prevV) : null;
+    const isCurrent = s.active;
+    const cell = document.createElement('div');
+    cell.className='detail-hist-cell'+(isCurrent?' current':'');
+    cell.innerHTML=`<div class="detail-hist-week">${s.wk} · ${s.date}</div>
+      <div class="detail-hist-val" style="color:${getStatus(v,m.threshold).color}">${v}</div>
+      ${dlt!==null?`<div class="detail-hist-delta" style="color:${dlt>=0?'#22c55e':'#ef4444'}">${dlt>=0?'+':''}${dlt}</div>`:'<div class="detail-hist-delta" style="color:var(--mid)">—</div>'}
+      ${isCurrent?'<div style="font-size:7px;color:var(--teal2);margin-top:2px;">◀ current</div>':''}`;
+    histRow.appendChild(cell);
+  });
+
+  // Finding box
+  const findEl = document.getElementById('det-finding');
+  findEl.style.background = m.findingBg;
+  findEl.style.borderLeft = `3px solid ${m.findingBorder}`;
+  findEl.innerHTML = `<div style="font-size:9px;font-weight:700;color:${m.findingBorder};margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px">Clinical Finding · Session 4</div>
+    <div style="font-size:10px;color:var(--mid);line-height:1.55">${m.finding}</div>
+    <div style="font-size:9px;color:var(--mid);margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)"><span style="color:var(--teal2);font-weight:700">Recommendation: </span>${m.clinNote}</div>`;
+
+  // Trend chart
+  if(detailChartInstance) { detailChartInstance.destroy(); detailChartInstance=null; }
+  const vals = SESSIONS.map(s=>s[m.dataKey]);
+  const threshPlugin2={id:'thresh2',afterDraw(ch){
+    const ctx2=ch.ctx,yS=ch.scales.y,xS=ch.scales.x,yT=yS.getPixelForValue(m.threshold);
+    ctx2.save();ctx2.setLineDash([4,3]);ctx2.strokeStyle='#64748b';ctx2.lineWidth=1;
+    ctx2.beginPath();ctx2.moveTo(xS.left,yT);ctx2.lineTo(xS.right,yT);ctx2.stroke();
+    ctx2.setLineDash([]);ctx2.fillStyle='#64748b';ctx2.font='8px system-ui';
+    ctx2.textAlign='right';ctx2.fillText(`Threshold ≥ ${m.threshold}`,xS.right,yT-4);ctx2.restore();
+  }};
+  detailChartInstance = new Chart(document.getElementById('detailChart'),{
+    type:'line',
+    data:{labels:SESSIONS.map(s=>s.wk+' · '+s.date),
+      datasets:[{label:m.abbr,data:vals,
+        borderColor:m.color,
+        backgroundColor:m.color+'25',
+        borderWidth:2.5,pointRadius:5,
+        pointBackgroundColor:vals.map((v,i)=>i===3?m.color:'#0f172a'),
+        pointBorderColor:m.color,
+        pointBorderWidth:2,
+        tension:.35,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${m.abbr}: ${c.parsed.y}/100`}}},
+      scales:{y:{min:0,max:100,grid:{color:'#1e3a5f40'},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}},
+        x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}}}},
+    plugins:[threshPlugin2]
+  });
+
+  // Show/hide
+  document.getElementById('clin-main-view').style.display  = 'none';
+  document.getElementById('clin-detail-view').style.display = 'flex';
+}
+
+function backToClinMain() {
+  document.getElementById('clin-main-view').style.display   = 'flex';
+  document.getElementById('clin-detail-view').style.display = 'none';
+  if(detailChartInstance){ detailChartInstance.destroy(); detailChartInstance=null; }
+}
+
+/* ══════════════════════════════════════
+   TRAJECTORY CHART (main view)
+══════════════════════════════════════ */
+const threshPlugin={id:'thresh',afterDraw(ch){
+  const ctx2=ch.ctx,yS=ch.scales.y,xS=ch.scales.x,y85=yS.getPixelForValue(85);
+  ctx2.save();ctx2.setLineDash([4,3]);ctx2.strokeStyle='#64748b';ctx2.lineWidth=1;
+  ctx2.beginPath();ctx2.moveTo(xS.left,y85);ctx2.lineTo(xS.right,y85);ctx2.stroke();
+  ctx2.setLineDash([]);ctx2.fillStyle='#64748b';ctx2.font='8px system-ui';
+  ctx2.textAlign='right';ctx2.fillText('RTD/RTP threshold ≥ 85',xS.right,y85-4);ctx2.restore();
+}};
+new Chart(document.getElementById('trajChart'),{
+  type:'bar',
+  data:{labels:['W3·S1','W5·S2','W7·S3','W10·S4'],
+    datasets:[{label:'ELSA-NRI',data:[34,51,67,76],
+      backgroundColor:['rgba(239,68,68,.7)','rgba(245,158,11,.7)','rgba(251,191,36,.7)','rgba(245,158,11,.9)'],
+      borderColor:['#ef4444','#f59e0b','#fbbf24','#fbbf24'],borderWidth:1,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`NRI: ${c.parsed.y}/100`}}},
+    scales:{y:{min:0,max:100,grid:{color:'#1e3a5f40'},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}},
+      x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}}}},
+  plugins:[threshPlugin]
+});
+
+/* ══════════════════════════════════════
+   CLINICAL CONSIDERATIONS
+══════════════════════════════════════ */
+const CLIN=[
+  {icon:'Rx',bg:'#0e2240',ic:'var(--teal2)',title:'Infraspinatus-specific eccentric loading',
+   text:'Address 140ms activation delay. Consider IR strengthening in 90° abduction position with eccentric control focus.'},
+  {icon:'⟳',bg:'#0e2240',ic:'var(--teal2)',title:'Re-assess activation sequence at Week 12',
+   text:'Pattern at Week 12 will guide RTD/RTP timeline discussion with Dr. Patel.'},
+  {icon:'!',bg:'#2d1900',ic:'var(--amber)',title:'Consult surgeon if MCS pattern persists',
+   text:'If Muscle Coordination Score < 80 at Week 12, consider neuromuscular re-education or imaging review.'},
+];
+const ci=document.getElementById('clinItems');
+CLIN.forEach(c=>{
+  const item=document.createElement('div');item.className='clin-row';
+  item.innerHTML=`<div class="clin-icon" style="background:${c.bg};color:${c.ic}">${c.icon}</div>
+    <div class="clin-body"><div class="clin-ttl">${c.title}</div><div class="clin-txt">${c.text}</div></div>`;
+  ci.appendChild(item);
+});
+
+/* ══════════════════════════════════════
+   RTD CRITERIA (right panel)
+══════════════════════════════════════ */
+const rc=document.getElementById('rtdCriteria');
+CRITERIA.forEach(c=>{
+  const noteHTML=c.note?`<span style="color:var(--amber);font-size:9px"> · ${c.note}</span>`:'';
+  const row=document.createElement('div');row.className='crit-row';
+  row.innerHTML=`<div class="crit-ic" style="background:${c.met?'#052e16':'#2d1900'};color:${c.met?'var(--green)':'var(--amber)'}">${c.met?'✓':'!'}</div>
+    <div class="crit-body">
+      <span class="crit-v" style="color:${c.met?'var(--green)':'var(--amber)'}">${c.val}/100</span>
+      <span class="crit-thresh"> · ≥${c.thresh}</span>${noteHTML}<br>
+      <span class="crit-name">${c.label}</span>
+    </div>`;
+  rc.appendChild(row);
+});
+
+/* ══════════════════════════════════════
+   IMU GRID (right panel)
+══════════════════════════════════════ */
+const ig=document.getElementById('imuGrid');
+IMU_DATA.forEach(d=>{
+  const card=document.createElement('div');card.className='imu-card';
+  card.innerHTML=`<div class="imu-v" style="color:${d.color}">${d.val}</div>
+    <div class="imu-l">${d.label}</div><div class="imu-pct">norm ${d.norm} · ${d.pct}%</div>
+    <div style="height:2px;background:#1e3a5f;border-radius:1px;margin-top:3px">
+      <div style="height:2px;width:${d.pct}%;background:${d.color};border-radius:1px"></div></div>`;
+  ig.appendChild(card);
+});
+
+/* ══════════════════════════════════════
+   EMG ANIMATION
+══════════════════════════════════════ */
+let emgAnimId=null, emgTime=0;
+const emgBuffers=EMG_CHANNELS.map(()=>[]);
+const EMG_COLORS=['#38bdf8','#38bdf8','#f59e0b','#f97316'];
+
+const labelsEl=document.getElementById('emgLabels');
+EMG_CHANNELS.forEach((ch,i)=>{
+  const row=document.createElement('div');row.className='emg-lbl-row';
+  row.innerHTML=`<div class="emg-muscle" style="color:${EMG_COLORS[i]}">${ch.name}</div>
+    <div class="emg-status" style="color:${ch.statusColor}">${ch.status}</div>`;
+  labelsEl.appendChild(row);
+});
+
+function emgSample(ch, t) {
+  const burst = 0.5 + 0.5*Math.abs(Math.sin(t*0.7+ch.phase));
+  const carrier = ch.amp*(0.45*Math.sin(t*15.7+ch.phase)+0.30*Math.sin(t*9.3+ch.phase*1.3)+0.15*Math.sin(t*22.1+ch.phase*0.7)+0.10*Math.sin(t*6.1+ch.phase*2.1));
+  const noise = (Math.random()-0.5)*ch.noiseAmp;
+  let signal = (carrier+noise)*burst;
+  if(ch.delayed){const cp=(t*0.7+ch.phase)%(Math.PI*2);if(cp<1.2)signal*=0.25;}
+  if(ch.compensatory)signal*=1.22;
+  return signal;
+}
+function startEMG(){
+  if(emgAnimId)return;
+  const canvas=document.getElementById('emgCanvas');
+  const wrap=canvas.parentElement;
+  function resize(){canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight;}
+  resize();new ResizeObserver(resize).observe(wrap);
+  function draw(){
+    const W=canvas.width,H=canvas.height;
+    if(!W||!H){emgAnimId=requestAnimationFrame(draw);return;}
+    const ctx=canvas.getContext('2d');
+    const nCh=EMG_CHANNELS.length,chH=H/nCh,scrollSpeed=2;
+    const img=ctx.getImageData(scrollSpeed,0,W-scrollSpeed,H);
+    ctx.putImageData(img,0,0);ctx.fillStyle='#0f172a';ctx.fillRect(W-scrollSpeed,0,scrollSpeed,H);
+    emgTime+=0.05;
+    EMG_CHANNELS.forEach((ch,i)=>{
+      const sample=emgSample(ch,emgTime);
+      const cy=chH*(i+0.5),amp=chH*0.38,y=cy-sample*amp;
+      if(i>0){ctx.strokeStyle='#1e3a5f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W-scrollSpeed,chH*i);ctx.lineTo(W,chH*i);ctx.stroke();}
+      ctx.strokeStyle='#1e3a5f';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(W-scrollSpeed-1,cy);ctx.lineTo(W,cy);ctx.stroke();
+      const prev=emgBuffers[i].length?emgBuffers[i][emgBuffers[i].length-1]:y;
+      ctx.strokeStyle=EMG_COLORS[i];ctx.lineWidth=1.5;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(W-scrollSpeed-1,prev);ctx.lineTo(W-1,y);ctx.stroke();
+      emgBuffers[i].push(y);if(emgBuffers[i].length>W)emgBuffers[i].shift();
+    });
+    emgAnimId=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stopEMG(){if(emgAnimId){cancelAnimationFrame(emgAnimId);emgAnimId=null;}}
+
+/* ══════════════════════════════════════
+   IMU DETAIL GRID (EMG tab)
+══════════════════════════════════════ */
+const idg=document.getElementById('imuDetailGrid');
+IMU_TRENDS.forEach(d=>{
+  const pct=Math.round((d.sessions[3]/d.norm)*100);
+  const card=document.createElement('div');card.className='imu-big-card';
+  const barsHTML=d.sessions.map((v,i)=>{
+    const h=Math.round((v/d.norm)*32),isLast=i===3;
+    return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:2px">
+      <div class="imu-trend-bar" style="height:${h}px;background:${isLast?d.color:d.color+'66'};width:70%"></div>
+      <div class="imu-trend-lbl">W${['3','5','7','10'][i]}</div>
+    </div>`;
+  }).join('');
+  card.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div><div class="imu-big-val" style="color:${d.color}">${d.sessions[3]}${d.unit}</div>
+        <div class="imu-big-lbl">${d.label}</div></div>
+      <div style="text-align:right"><div style="font-size:11px;font-weight:700;color:${d.color}">${pct}%</div>
+        <div class="imu-big-norm">of ${d.norm}${d.unit} norm</div></div>
+    </div>
+    <div class="imu-progress"><div class="imu-progress-fill" style="width:${pct}%;background:${d.color}"></div></div>
+    <div style="font-size:8px;color:var(--mid);margin-bottom:4px">Session trend (W3→W10)</div>
+    <div class="imu-trend-row">${barsHTML}</div>`;
+  idg.appendChild(card);
+});
+
+/* ══════════════════════════════════════
+   HISTORY CHARTS (Session History tab)
+══════════════════════════════════════ */
+let histChartsBuilt=false;
+function renderHistoryCharts(){
+  if(histChartsBuilt)return;
+  histChartsBuilt=true;
+  new Chart(document.getElementById('histNriChart'),{
+    type:'line',
+    data:{labels:SESSIONS.map(s=>s.wk+' '+s.date),
+      datasets:[{label:'ELSA-NRI',data:SESSIONS.map(s=>s.nri),
+        borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.15)',
+        borderWidth:2,pointRadius:5,pointBackgroundColor:'#f59e0b',tension:.3,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`NRI: ${c.parsed.y}/100`}}},
+      scales:{y:{min:0,max:100,grid:{color:'#1e3a5f40'},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}},
+        x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}}}},
+    plugins:[threshPlugin]
+  });
+  new Chart(document.getElementById('histSubChart'),{
+    type:'line',
+    data:{labels:SESSIONS.map(s=>s.wk),
+      datasets:['mcs','jps','bai','fdi'].map((k,i)=>({
+        label:['MCS','JPS','BAI','FDI'][i],data:SESSIONS.map(s=>s[k]),
+        borderColor:['#f59e0b','#38bdf8','#22c55e','#22c55e'][i],
+        backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,tension:.3,
+      }))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:9},padding:8,boxWidth:12}}},
+      scales:{y:{min:0,max:100,grid:{color:'#1e3a5f40'},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}},
+        x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}},border:{display:false}}}},
+  });
+  const table=document.getElementById('histTable');
+  table.innerHTML=`<thead><tr>
+    <th>Session</th><th>Date</th><th>Post-Op</th>
+    <th style="color:var(--amber)">NRI</th>
+    <th>MCS</th><th>JPS</th><th>BAI</th><th>FDI</th>
+    <th>ROM Flex</th><th>Status</th>
+  </tr></thead>`;
+  const tbody=document.createElement('tbody');
+  const romVals=['112°','135°','150°','165°'];
+  const statuses=[{label:'Early recovery',color:'#ef4444'},{label:'Progressing',color:'#f59e0b'},{label:'Good progress',color:'#fbbf24'},{label:'Current (active)',color:'#38bdf8'}];
+  SESSIONS.forEach((s,i)=>{
+    const tr=document.createElement('tr');
+    if(s.active)tr.className='current-row';
+    tr.innerHTML=`<td style="font-weight:700">Session ${i+1}</td>
+      <td style="color:var(--mid)">${s.date}</td>
+      <td style="color:var(--mid)">${s.wk}</td>
+      <td style="font-weight:800;color:${s.color}">${s.nri}</td>
+      <td style="color:${s.mcs>=80?'var(--green)':'var(--amber)'}">${s.mcs}</td>
+      <td style="color:${s.jps>=80?'var(--green)':'var(--amber)'}">${s.jps}</td>
+      <td style="color:${s.bai>=80?'var(--green)':'var(--amber)'}">${s.bai}</td>
+      <td style="color:${s.fdi>=80?'var(--green)':'var(--amber)'}">${s.fdi}</td>
+      <td style="color:var(--teal2)">${romVals[i]}</td>
+      <td><span class="badge-sm" style="background:${statuses[i].color}22;color:${statuses[i].color};border:1px solid ${statuses[i].color}44">${statuses[i].label}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+}
+</script>
+</body>
+</html>
